@@ -1205,6 +1205,51 @@ export class BieEditComponent implements OnInit, ChangeListener<BieFlatNode> {
     });
   }
 
+  enableAllDescendants(node: BieFlatNode) {
+    const seenAsccpCounts = new Map<number, number>();
+    this.enableAllDescendantsInternal(node, seenAsccpCounts);
+  }
+
+  private enableAllDescendantsInternal(node: BieFlatNode, seenAsccpCounts: Map<number, number>) {
+    this.dataSource.expand(node);
+
+    node.children.map(e => e as BieFlatNode).forEach(child => {
+      if (child.isGroup) {
+        this.enableAllDescendantsInternal(child, seenAsccpCounts);
+        return;
+      }
+
+      if (!child.used) {
+        this.toggleTreeUsed(child);
+      }
+
+      // Recurse into descendants with self-recursion capped to one generation
+      const isAsbiep = child.bieType && child.bieType.toUpperCase() === 'ASBIEP';
+      if (this.dataSource && this.dataSource.isExpandable(child)) {
+        if (isAsbiep) {
+          const asccpManifestId = (child as AsbiepFlatNode).asccpNode.manifestId;
+          const count = seenAsccpCounts.get(asccpManifestId) || 0;
+
+          if (count >= 2) {
+            // Already encountered this component in the path; do not recurse further.
+            return;
+          }
+
+          seenAsccpCounts.set(asccpManifestId, count + 1);
+          this.enableAllDescendantsInternal(child, seenAsccpCounts);
+          // backtrack
+          if (count === 0) {
+            seenAsccpCounts.delete(asccpManifestId);
+          } else {
+            seenAsccpCounts.set(asccpManifestId, count);
+          }
+        } else {
+          this.enableAllDescendantsInternal(child, seenAsccpCounts);
+        }
+      }
+    });
+  }
+
   setMaxCardinality(node: BieFlatNode) {
 
     this.resetCardinalities(this.selectedNode);

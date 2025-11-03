@@ -191,7 +191,7 @@
                                    matTooltip="Inherited"
                                    [class]="['pl-3', 'pointer']" *ngIf="node.inherited"></fa-icon>
                           <div class="ml-auto mr-2">
-                            <mat-icon style="{{ node.showCopyLinkIcon ? '' : 'visibility: hidden' }}"
+                            <mat-icon [style.visibility]="node.showCopyLinkIcon ? 'visible' : 'hidden'"
                                       class="copy-link-icon"
                                       matTooltip="Copy Link"
                                       (click)="copyLink(node, $event)">
@@ -298,6 +298,11 @@
                             *ngIf="canEdit && dataSource && dataSource.isExpandable(contextMenuItem)"
                             [disabled]="!isUsableChildren(contextMenuItem)">
                       <span class="context-menu-item">Enable Children</span>
+                    </button>
+                    <button mat-menu-item (click)="enableAllDescendants(contextMenuItem)"
+                            *ngIf="canEdit && dataSource && dataSource.isExpandable(contextMenuItem)"
+                            [disabled]="!isUsableChildren(contextMenuItem)">
+                      <span class="context-menu-item">Enable All Descendants</span>
                     </button>
                     <button mat-menu-item (click)="setMaxCardinality(contextMenuItem)"
                             *ngIf="canEdit && dataSource && dataSource.isExpandable(contextMenuItem)"
